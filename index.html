@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027年 おとしだまちゃれんじ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Yusei Magic", "Hiragino Maru Gothic ProN", sans-serif;
+      background-color: #c62828;
+      background-image:
+        radial-gradient(#ffd54f 1.5px, transparent 1.5px),
+        radial-gradient(#ffb300 1.5px, #c62828 1.5px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      margin: 0;
+      padding: 0.75rem;
+      text-align: center;
+      color: #333;
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .card {
+      background: #fffdf9;
+      border: 4px solid #ffd54f;
+      outline: 3px solid #8e0000;
+      border-radius: 22px;
+      padding: 1.1rem 0.85rem 1.3rem;
+      max-width: 400px;
+      margin: 0.25rem auto;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      position: relative;
+      z-index: 2;
+    }
+    .illust-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+    }
+    .illust-row svg {
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.15));
+    }
+    h1 {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.25rem, 5.2vw, 1.5rem);
+      line-height: 1.3;
+      margin: 0.15rem 0 0.4rem;
+      background: linear-gradient(180deg, #ff5252 0%, #b71c1c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 #ffe082);
+    }
+    .sub {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #bf360c;
+      margin-bottom: 0.85rem;
+      background: #ffe082;
+      display: inline-block;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      box-shadow: inset 0 -2px 0 #ffb300;
+      line-height: 1.3;
+    }
+    .name-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+    .name-btn {
+      font-family: "Yusei Magic", sans-serif;
+      padding: 0.75rem 0.35rem;
+      font-size: clamp(0.95rem, 4vw, 1.1rem);
+      border: 3px solid #ffb74d;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff8e1 100%);
+      color: #d84315;
+      box-shadow: 0 4px 0 #ffa000;
+      cursor: pointer;
+      transition: all 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+    }
+    .name-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #ffa000;
+    }
+    .name-btn.selected {
+      background: linear-gradient(180deg, #ff9800 0%, #e65100 100%);
+      color: #fff;
+      border-color: #bf360c;
+      box-shadow: 0 4px 0 #8d2600;
+      transform: scale(1.02);
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+    .name-btn.done {
+      background: #eeeeee;
+      color: #9e9e9e;
+      border-color: #bdbdbd;
+      box-shadow: none;
+      text-decoration: line-through;
+    }
+    .draw-btn {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      width: 100%;
+      padding: 0.9rem 0.6rem;
+      font-size: clamp(0.98rem, 4.2vw, 1.12rem);
+      line-height: 1.35;
+      color: #fff;
+      background: linear-gradient(180deg, #ff5252 0%, #c62828 100%);
+      border: 3px solid #ffd54f;
+      border-radius: 999px;
+      box-shadow: 0 5px 0 #8e0000, 0 8px 15px rgba(0,0,0,0.25);
+      text-shadow: 1px 2px 2px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .draw-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #8e0000;
+    }
+    .draw-btn:disabled {
+      font-family: "Yusei Magic", sans-serif;
+      background: #cccccc;
+      border-color: #bbbbbb;
+      box-shadow: none;
+      text-shadow: none;
+      color: #777;
+    }
+    .result-box {
+      margin-top: 1rem;
+      padding: 0.95rem 0.65rem;
+      background: linear-gradient(180deg, #fff8e1 0%, #ffecb3 100%);
+      border: 3px dashed #ffa000;
+      border-radius: 16px;
+      min-height: 7.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s;
+    }
+    .result-box.jackpot {
+      background: linear-gradient(135deg, #fffde7 0%, #ffe082 50%, #ffca28 100%);
+      border: 4px solid #ff6f00;
+      box-shadow: 0 0 24px rgba(255, 193, 7, 0.95);
+    }
+    .result-name {
+      font-size: 0.95rem;
+      line-height: 1.35;
+      color: #5d4037;
+    }
+    .result-prize {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.45rem, 6vw, 1.75rem);
+      line-height: 1.25;
+      margin-top: 0.25rem;
+      background: linear-gradient(180deg, #ff1744 0%, #b71c1c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 #fff);
+    }
+    .tease-text {
+      display: inline-block;
+      margin-top: 0.45rem;
+      padding: 0.25rem 0.7rem;
+      background: #fff3e0;
+      border: 2px dashed #ff9100;
+      border-radius: 999px;
+      color: #e65100;
+      font-size: 0.85rem;
+      font-weight: bold;
+      animation: teasePulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes teasePulse {
+      from { transform: scale(0.97); opacity: 0.8; }
+      to { transform: scale(1.04); opacity: 1; }
+    }
+    .special-badge {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      display: inline-block;
+      max-width: 100%;
+      margin-top: 0.55rem;
+      padding: 0.45rem 0.85rem;
+      background: linear-gradient(90deg, #ff1744, #ff9100, #ffd600, #00e676, #2979ff, #d500f9);
+      background-size: 250% 250%;
+      animation: rainbow 1.4s linear infinite, superPop 0.5s cubic-bezier(0.22, 1.4, 0.36, 1);
+      color: #fff;
+      font-size: clamp(0.82rem, 3.5vw, 0.96rem);
+      line-height: 1.35;
+      border-radius: 18px;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 18px rgba(255, 214, 0, 0.9), 0 4px 12px rgba(0, 0, 0, 0.35);
+      text-shadow: 1px 2px 3px rgba(0,0,0,0.65);
+    }
+    @keyframes rainbow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 250% 50%; }
+    }
+    @keyframes superPop {
+      0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+      75% { transform: scale(1.12) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .history {
+      margin-top: 1.15rem;
+      text-align: left;
+      border-top: 2px dashed #ef9a9a;
+      padding-top: 0.75rem;
+    }
+    .history h2 {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      font-size: 0.9rem;
+      color: #c62828;
+      margin: 0 0 0.5rem;
+    }
+    .history ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    .history li {
+      padding: 0.55rem 0.65rem;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 10px;
+      margin-bottom: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .history .hist-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .history strong {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      color: #d32f2f;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .history .hist-special {
+      font-size: 0.8rem;
+      color: #e65100;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+    .reset-link {
+      display: none;
+      margin-top: 1.1rem;
+      font-size: 0.75rem;
+      color: #aaa;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* ルーレット ポップアップモーダル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 500;
+      justify-content: center;
+      align-items: center;
+      padding: 0.75rem;
+    }
+    .modal-overlay.show {
+      display: flex;
+    }
+    .modal-box {
+      background: #fffdf9;
+      border: 4px solid #ffd54f;
+      outline: 3px solid #b71c1c;
+      border-radius: 24px;
+      padding: 1rem 0.85rem 1.2rem;
+      width: 100%;
+      max-width: 356px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+      animation: modalPop 0.32s cubic-bezier(0.22, 1.28, 0.36, 1);
+      position: relative;
+    }
+    .modal-box.super-mode {
+      background: radial-gradient(circle at top, #fffde7 0%, #ffe082 55%, #ffb300 100%);
+      border: 4px solid #ffffff;
+      outline: 4px solid #ff6f00;
+      box-shadow: 0 0 35px #ffd600, 0 0 70px rgba(255, 111, 0, 0.85);
+      animation: goldShake 0.5s ease-in-out, goldGlow 1.1s infinite alternate;
+    }
+    @keyframes goldShake {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      15% { transform: scale(1.04) rotate(-3deg); }
+      30% { transform: scale(1.04) rotate(3deg); }
+      45% { transform: scale(1.03) rotate(-2.5deg); }
+      60% { transform: scale(1.03) rotate(2.5deg); }
+      75% { transform: scale(1.02) rotate(-1.5deg); }
+      90% { transform: scale(1.02) rotate(1.5deg); }
+    }
+    @keyframes goldGlow {
+      from { box-shadow: 0 0 25px #ffd600, 0 0 50px rgba(255, 145, 0, 0.7); }
+      to { box-shadow: 0 0 42px #fff59d, 0 0 85px rgba(255, 23, 68, 0.8); }
+    }
+
+    .sunburst {
+      display: none;
+      position: absolute;
+      inset: -60%;
+      width: 220%;
+      height: 220%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.48) 0deg 10deg,
+        rgba(255, 214, 0, 0.08) 10deg 20deg
+      );
+      animation: spinRays 6s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .modal-box.super-mode .sunburst {
+      display: block;
+    }
+    @keyframes spinRays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .modal-content-inner {
+      position: relative;
+      z-index: 2;
+    }
+    .super-banner {
+      display: none;
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      max-width: 100%;
+      font-size: clamp(0.82rem, 3.7vw, 0.98rem);
+      line-height: 1.35;
+      color: #fff;
+      background: linear-gradient(90deg, #d50000, #ff6d00, #d50000);
+      border: 2px solid #ffd54f;
+      border-radius: 16px;
+      padding: 0.3rem 0.75rem;
+      margin-bottom: 0.45rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      animation: superPop 0.45s ease-out;
+    }
+    .modal-box.super-mode .super-banner {
+      display: inline-block;
+    }
+    .super-illusts {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+      animation: superPop 0.5s ease-out;
+    }
+    .modal-box.super-mode .super-illusts {
+      display: flex;
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.45) translateY(30px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .modal-title {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(0.95rem, 4.2vw, 1.1rem);
+      line-height: 1.35;
+      color: #c62828;
+      margin-bottom: 0.45rem;
+    }
+    .wheel-wrap {
+      position: relative;
+      width: min(215px, 58vw);
+      height: min(215px, 58vw);
+      margin: 0.25rem auto 0.6rem;
+    }
+    .pointer {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 26px solid #ff1744;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.35));
+      z-index: 10;
+    }
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid #ffd54f;
+      box-shadow: 0 0 0 4px #b71c1c, 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .center-mallet {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      background: #fff8e1;
+      border: 3px solid #ffa000;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      z-index: 5;
+    }
+    .popup-result-text {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.2rem, 5.2vw, 1.4rem);
+      line-height: 1.3;
+      color: #d50000;
+      min-height: 2rem;
+      margin-top: 0.2rem;
+      text-shadow: 0 2px 0 #fff;
+    }
+    .close-modal-btn {
+      margin-top: 0.7rem;
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      background: linear-gradient(180deg, #ff9800 0%, #e65100 100%);
+      color: #fff;
+      border: 2px solid #ffd54f;
+      border-radius: 999px;
+      padding: 0.6rem 1.5rem;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 0 #8d2600;
+      cursor: pointer;
+    }
+    .close-modal-btn:disabled {
+      background: #ddd;
+      border-color: #ccc;
+      box-shadow: none;
+      color: #888;
+    }
+
+    .flash-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #ffffff 0%, #ffd54f 65%, rgba(255,213,79,0) 100%);
+      z-index: 950;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .flash-overlay.active {
+      display: block;
+      animation: flashAnim 0.85s ease-out forwards;
+    }
+    @keyframes flashAnim {
+      0% { opacity: 0.98; }
+      100% { opacity: 0; }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="flash-overlay" id="flashOverlay"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ルーレットポップアップ -->
+  <div class="modal-overlay" id="rouletteModal">
+    <div class="modal-box" id="modalBox">
+      <div class="sunburst" aria-hidden="true"></div>
+      <div class="modal-content-inner">
+        <div class="super-banner">👑✨ りさちゃん賞！ ✨👑</div>
+        <div class="modal-title" id="modalTitle">🎡 くるくるルーレット！ 🎡</div>
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheelCanvas" width="460" height="460"></canvas>
+          <div class="center-mallet">
+            <svg width="30" height="30" viewBox="0 0 64 64">
+              <path d="M18 36 L44 14 C48 11 54 16 51 21 L29 46 Z" fill="#8d4e2a" stroke="#4e2712" stroke-width="2.5"/>
+              <rect x="12" y="34" width="20" height="14" rx="5" transform="rotate(-35 22 41)" fill="#e53935" stroke="#4e2712" stroke-width="2.5"/>
+              <circle cx="20" cy="39" r="3" fill="#ffd54f"/>
+              <circle cx="25" cy="44" r="2.5" fill="#ffd54f"/>
+            </svg>
+          </div>
+        </div>
+        <div class="popup-result-text" id="popupResultText">なにがでるかな？</div>
+        <div id="popupSpecialArea"></div>
+
+        <!-- 特賞時のみ出現するお祝いSVGイラスト群 -->
+        <div class="super-illusts" aria-hidden="true">
+          <!-- 王冠 -->
+          <svg width="36" height="36" viewBox="0 0 64 64">
+            <polygon points="10,48 14,20 25,33 32,14 39,33 50,20 54,48" fill="#ffd600" stroke="#e65100" stroke-width="2.5"/>
+            <rect x="10" y="48" width="44" height="7" rx="2" fill="#ffab00" stroke="#e65100" stroke-width="2"/>
+            <circle cx="32" cy="40" r="3.5" fill="#ff1744"/>
+          </svg>
+          <!-- キラキラ星 -->
+          <svg width="40" height="40" viewBox="0 0 64 64">
+            <polygon points="32,6 39,23 58,25 44,37 48,56 32,46 16,56 20,37 6,25 25,23" fill="#ffea00" stroke="#ff6d00" stroke-width="2.5"/>
+          </svg>
+          <!-- くすだま・お祝いリボン -->
+          <svg width="36" height="36" viewBox="0 0 64 64">
+            <circle cx="32" cy="28" r="16" fill="#ff1744" stroke="#8e0000" stroke-width="2.5"/>
+            <path d="M16 28 Q32 36 48 28" stroke="#ffd54f" stroke-width="4" fill="none"/>
+            <path d="M24 44 L18 58 M32 44 L32 60 M40 44 L46 58" stroke="#ff9100" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <button class="close-modal-btn" id="closeModalBtn" disabled onclick="closeRoulette()">
+          まってね…
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="illust-row" aria-hidden="true">
+      <!-- 門松 -->
+      <svg width="44" height="44" viewBox="0 0 64 64">
+        <rect x="16" y="42" width="32" height="16" rx="3" fill="#263238"/>
+        <rect x="20" y="46" width="24" height="8" fill="#d32f2f"/>
+        <rect x="28" y="12" width="8" height="30" rx="2" fill="#43a047"/>
+        <rect x="19" y="20" width="7" height="22" rx="2" fill="#66bb6a"/>
+        <rect x="38" y="17" width="7" height="25" rx="2" fill="#66bb6a"/>
+        <circle cx="32" cy="10" r="4" fill="#ffd54f"/>
+      </svg>
+      <!-- だるま -->
+      <svg width="46" height="46" viewBox="0 0 64 64">
+        <ellipse cx="32" cy="36" rx="20" ry="22" fill="#e53935" stroke="#8e0000" stroke-width="2.5"/>
+        <ellipse cx="32" cy="31" rx="14" ry="11" fill="#fff8e1"/>
+        <circle cx="26" cy="29" r="3.5" fill="#212121"/>
+        <circle cx="38" cy="29" r="3.5" fill="#212121"/>
+        <path d="M22 23 Q26 20 30 23" stroke="#ffd54f" stroke-width="2.5" fill="none"/>
+        <path d="M34 23 Q38 20 42 23" stroke="#ffd54f" stroke-width="2.5" fill="none"/>
+        <path d="M25 38 Q32 43 39 38" stroke="#c62828" stroke-width="2.5" fill="none"/>
+        <rect x="24" y="45" width="16" height="7" rx="2" fill="#ffd54f"/>
+      </svg>
+      <!-- 鏡餅 -->
+      <svg width="44" height="44" viewBox="0 0 64 64">
+        <rect x="14" y="50" width="36" height="6" rx="2" fill="#d7ccc8"/>
+        <ellipse cx="32" cy="45" rx="19" ry="7" fill="#ffffff" stroke="#bcaaa4" stroke-width="2"/>
+        <ellipse cx="32" cy="34" rx="13" ry="6" fill="#ffffff" stroke="#bcaaa4" stroke-width="2"/>
+        <circle cx="32" cy="25" r="5" fill="#ff7043"/>
+        <path d="M32 20 L34 15 L30 16 Z" fill="#2e7d32"/>
+      </svg>
+    </div>
+
+    <h1>2027 おとしだまちゃれんじ</h1>
+    <div class="sub">👆 じぶんの おなまえを おしてね！</div>
+
+    <div class="name-grid" id="nameGrid"></div>
+
+    <button class="draw-btn" id="drawBtn" disabled onclick="startDraw()">
+      なまえを えらんでね
+    </button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-name" id="resultName">ことしさいしょのうんだめし</div>
+      <div class="result-prize" id="resultPrize">🧧</div>
+      <div id="specialArea"></div>
+    </div>
+
+    <div class="history">
+      <h2>📋 このスマホで ひいたけっか</h2>
+      <ul id="historyList"></ul>
+    </div>
+
+    <span class="reset-link" id="resetLink" onclick="resetAll()">※テスト用リセット</span>
+  </div>
+
+  <script>
+    // ▼ 1. 子ども5人の名前
+    const members = [
+      "ひよりちゃん",
+      "あやとくん",
+      "るりちゃん",
+      "みおちゃん",
+      "さんごくん"
+    ];
+
+    // ▼ 2. 金額と確率（合計100%）
+    const prizes = [
+      { label: "30,000えん", short: "3万円",  weight: 1,  isBig: true,  canSpecial: false, color: "#ffd54f", textColor: "#b71c1c" },
+      { label: "10,000えん", short: "1万円",  weight: 19, isBig: true,  canSpecial: false, color: "#ff5252", textColor: "#ffffff" },
+      { label: "5,000えん",  short: "5千円",  weight: 30, isBig: false, canSpecial: true,  color: "#ffb74d", textColor: "#4e2712" },
+      { label: "3,000えん",  short: "3千円",  weight: 50, isBig: false, canSpecial: true,  color: "#fff3e0", textColor: "#c62828" }
+    ];
+
+    // ▼ 3. 5,000円・3,000円が出たときの特賞当選確率
+    const SPECIAL_RATE = 0.50;
+    const SPECIAL_LABEL = "🌟 りさちゃんからもおとしだまげっと🌟";
+    const SPECIAL_DELAY_MS = 1200;
+
+    const STORAGE_KEY = "otoshidama_2027_v8";
+    const isAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
+    let selectedName = null;
+    let isSpinning = false;
+    let currentAngle = 0;
+    let pendingResult = null;
+    let specialTimerId = null;
+    let results = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    function clearSpecialTimer() {
+      if (specialTimerId !== null) {
+        clearTimeout(specialTimerId);
+        specialTimerId = null;
+      }
+    }
+
+    function drawWheel(angleDeg) {
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 6;
+      const count = prizes.length;
+      const arc = (Math.PI * 2) / count;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((angleDeg * Math.PI) / 180);
+
+      for (let i = 0; i < count; i++) {
+        const start = i * arc - Math.PI / 2 - arc / 2;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = prizes[i].color;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#b71c1c";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = prizes[i].textColor;
+        ctx.font = "bold 35px 'Dela Gothic One', sans-serif";
+        ctx.fillText(prizes[i].short, r - 22, 12);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function render() {
+      const grid = document.getElementById("nameGrid");
+      grid.innerHTML = "";
+
+      members.forEach((name, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "name-btn";
+        const alreadyDone = Boolean(results[name]);
+        const icon = idx % 2 === 0 ? "🧧" : "⭐";
+
+        if (alreadyDone) {
+          btn.classList.add("done");
+          btn.innerText = `${name}（済）`;
+          btn.disabled = true;
+        } else {
+          if (selectedName === name) btn.classList.add("selected");
+          btn.innerText = `${icon} ${name}`;
+          btn.onclick = () => {
+            if (isSpinning) return;
+            selectedName = name;
+            render();
+          };
+        }
+        grid.appendChild(btn);
+      });
+
+      const drawBtn = document.getElementById("drawBtn");
+      if (selectedName && !results[selectedName]) {
+        drawBtn.disabled = false;
+        drawBtn.innerText = `🎡 ${selectedName} の ルーレットを回す！`;
+      } else {
+        drawBtn.disabled = true;
+        drawBtn.innerText = "おなまえを えらんでね";
+      }
+
+      const list = document.getElementById("historyList");
+      list.innerHTML = "";
+      Object.entries(results).forEach(([name, data]) => {
+        const li = document.createElement("li");
+        const specialHtml = data.special
+          ? `<div class="hist-special">＋ 🌟りさちゃんからもおとしだまげっと</div>`
+          : "";
+        li.innerHTML = `
+          <div class="hist-top"><span>${name}</span><strong>${data.prize}</strong></div>
+          ${specialHtml}
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function pickPrizeIndex() {
+      const total = prizes.reduce((sum, p) => sum + p.weight, 0);
+      let rand = Math.random() * total;
+      for (let i = 0; i < prizes.length; i++) {
+        if (rand < prizes[i].weight) return i;
+        rand -= prizes[i].weight;
+      }
+      return prizes.length - 1;
+    }
+
+    function triggerFlash() {
+      const flash = document.getElementById("flashOverlay");
+      flash.classList.remove("active");
+      void flash.offsetWidth;
+      flash.classList.add("active");
+    }
+
+    function startDraw() {
+      if (!selectedName || isSpinning) return;
+      clearSpecialTimer();
+      isSpinning = true;
+
+      const prizeIndex = pickPrizeIndex();
+      const prizeObj = prizes[prizeIndex];
+      const isSpecial = prizeObj.canSpecial && (Math.random() < SPECIAL_RATE);
+
+      pendingResult = {
+        name: selectedName,
+        prizeObj,
+        isSpecial
+      };
+
+      const modalBox = document.getElementById("modalBox");
+      modalBox.classList.remove("super-mode");
+
+      document.getElementById("modalTitle").innerText = `🎡 ${selectedName} の ルーレット！`;
+      document.getElementById("popupResultText").innerText = "なにがでるかな？";
+      document.getElementById("popupSpecialArea").innerHTML = "";
+      document.getElementById("closeModalBtn").disabled = true;
+      document.getElementById("closeModalBtn").innerText = "まってね…";
+      document.getElementById("rouletteModal").classList.add("show");
+
+      const sliceDeg = 360 / prizes.length;
+      const targetSliceCenter = -(prizeIndex * sliceDeg);
+      const extraSpins = 360 * 6;
+      const jitter = (Math.random() - 0.5) * (sliceDeg * 0.45);
+      const startAngle = currentAngle % 360;
+      const desiredMod = ((targetSliceCenter + jitter) % 360 + 360) % 360;
+      const deltaToDesired = ((desiredMod - startAngle) % 360 + 360) % 360;
+      const finalAngle = currentAngle + extraSpins + deltaToDesired;
+
+      const duration = 3200;
+      const startTime = performance.now();
+      const initialAngle = currentAngle;
+
+      function animateWheel(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        currentAngle = initialAngle + (finalAngle - initialAngle) * easeOut;
+        drawWheel(currentAngle);
+
+        if (progress < 1) {
+          requestAnimationFrame(animateWheel);
+        } else {
+          currentAngle = finalAngle;
+          drawWheel(currentAngle);
+          onWheelStopped();
+        }
+      }
+
+      requestAnimationFrame(animateWheel);
+    }
+
+    function revealSpecialBonus() {
+      const modalBox = document.getElementById("modalBox");
+      modalBox.classList.add("super-mode");
+      triggerFlash();
+      document.getElementById("popupSpecialArea").innerHTML =
+        `<div class="special-badge">${SPECIAL_LABEL}</div>`;
+      launchConfetti(260, 210);
+
+      const btn = document.getElementById("closeModalBtn");
+      btn.disabled = false;
+      btn.innerText = "けっかを みる！";
+    }
+
+    function onWheelStopped() {
+      const { prizeObj, isSpecial } = pendingResult;
+      const btn = document.getElementById("closeModalBtn");
+      document.getElementById("popupResultText").innerText = `🎉 ${prizeObj.label} 🎉`;
+
+      if (isSpecial) {
+        launchConfetti(60, 110);
+        document.getElementById("popupSpecialArea").innerHTML =
+          `<div class="tease-text">👀 …！？ 👀</div>`;
+        btn.disabled = true;
+        btn.innerText = "ドキドキ…";
+        specialTimerId = setTimeout(() => {
+          specialTimerId = null;
+          revealSpecialBonus();
+        }, SPECIAL_DELAY_MS);
+      } else if (prizeObj.isBig) {
+        triggerFlash();
+        launchConfetti(140, 140);
+        btn.disabled = false;
+        btn.innerText = "けっかを みる！";
+      } else {
+        launchConfetti(55, 110);
+        btn.disabled = false;
+        btn.innerText = "けっかを みる！";
+      }
+    }
+
+    function closeRoulette() {
+      if (!pendingResult) return;
+      clearSpecialTimer();
+      const { name, prizeObj, isSpecial } = pendingResult;
+
+      document.getElementById("rouletteModal").classList.remove("show");
+      document.getElementById("modalBox").classList.remove("super-mode");
+
+      const resultBox = document.getElementById("resultBox");
+      resultBox.classList.remove("jackpot");
+      document.getElementById("specialArea").innerHTML = "";
+      document.getElementById("resultName").innerText = `🎊 ${name} おめでとう！ 🎊`;
+      document.getElementById("resultPrize").innerText = `🎉 ${prizeObj.label} 🎉`;
+
+      if (isSpecial) {
+        document.getElementById("specialArea").innerHTML =
+          `<div class="special-badge">${SPECIAL_LABEL}</div>`;
+      }
+      if (prizeObj.isBig || isSpecial) {
+        resultBox.classList.add("jackpot");
+      }
+
+      results[name] = {
+        prize: prizeObj.label,
+        special: isSpecial
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(results));
+
+      selectedName = null;
+      pendingResult = null;
+      isSpinning = false;
+      render();
+    }
+
+    function launchConfetti(count, maxFrames = 130) {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#ff1744", "#ffd54f", "#00e676", "#2979ff", "#ff9100", "#e040fb", "#ffffff"];
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 11 + 6,
+        h: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 4.2 + 2.8,
+        vx: Math.random() * 2.6 - 1.3,
+        rot: Math.random() * 360,
+        vrot: Math.random() * 12 - 6
+      }));
+
+      let frame = 0;
+      function update() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < maxFrames) {
+          requestAnimationFrame(update);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      update();
+    }
+
+    function resetAll() {
+      if (confirm("このスマホの記録をリセットしますか？")) {
+        clearSpecialTimer();
+        localStorage.removeItem(STORAGE_KEY);
+        results = {};
+        selectedName = null;
+        document.getElementById("resultBox").classList.remove("jackpot");
+        document.getElementById("resultName").innerText = "ことしさいしょのうんだめし";
+        document.getElementById("resultPrize").innerText = "🧧";
+        document.getElementById("specialArea").innerHTML = "";
+        render();
+      }
+    }
+
+    if (isAdmin) {
+      document.getElementById("resetLink").style.display = "inline-block";
+    }
+    drawWheel(0);
+    render();
+  </script>
+</body>
+</html>
